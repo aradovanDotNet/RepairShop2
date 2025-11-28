@@ -11,29 +11,37 @@ namespace RepairShop2.Controllers
 {
     public class TicketsController : Controller
     {
-        private readonly AppDbContext _context;
+        //private readonly AppDbContext _context;
 
-        public TicketsController(AppDbContext context)
+        private readonly ITicketService _ticketService;
+
+        public TicketsController(/*AppDbContext context, */ITicketService ticketService)
         {
-            _context = context;
+            //_context = context;
+            _ticketService = ticketService;
         }
 
         // GET: Tickets
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Ticket.ToListAsync());
+            var tickets = await _ticketService.GetAllTicketsAsync();
+            return View(tickets);
+            //return View(await _context.Ticket.ToListAsync());
         }
 
         // GET: Completed Tickets
+        
         public async Task<IActionResult> Completed()
         {
-            return View(await _context.Ticket.Where(t => t.Completed).ToListAsync());
+            var tickets =  await _ticketService.GetCompletedTicketsAsync();
+            return View(tickets);
         }
 
         // GET: Active Tickets
         public async Task<IActionResult> Active()
         {
-            return View(await _context.Ticket.Where(t => !t.Completed).ToListAsync());
+            var tickets = await _ticketService.GetActiveTicketsAsync();
+            return View(tickets);
         }
 
         // GET: Tickets/Details/5
@@ -44,8 +52,8 @@ namespace RepairShop2.Controllers
                 return NotFound();
             }
 
-            var ticket = await _context.Ticket
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var ticket = await _ticketService.GetTicketByIdAsync(id);
+
             if (ticket == null)
             {
                 return NotFound();
@@ -69,8 +77,7 @@ namespace RepairShop2.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(ticket);
-                await _context.SaveChangesAsync();
+                await _ticketService.CreateTicketAsync(ticket);
                 return RedirectToAction(nameof(Index));
             }
             return View(ticket);
@@ -84,7 +91,8 @@ namespace RepairShop2.Controllers
                 return NotFound();
             }
 
-            var ticket = await _context.Ticket.FindAsync(id);
+            var ticket = await _ticketService.GetTicketByIdAsync(id);
+
             if (ticket == null)
             {
                 return NotFound();
@@ -108,8 +116,7 @@ namespace RepairShop2.Controllers
             {
                 try
                 {
-                    _context.Update(ticket);
-                    await _context.SaveChangesAsync();
+                    _ticketService.UpdateTicketAsync(ticket);
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -135,8 +142,8 @@ namespace RepairShop2.Controllers
                 return NotFound();
             }
 
-            var ticket = await _context.Ticket
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var ticket =  await _ticketService.GetTicketByIdAsync(id);
+
             if (ticket == null)
             {
                 return NotFound();
@@ -150,19 +157,20 @@ namespace RepairShop2.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var ticket = await _context.Ticket.FindAsync(id);
+            var ticket = await _ticketService.GetTicketByIdAsync(id);
+            //var ticket = await _context.Ticket.FindAsync(id);
             if (ticket != null)
             {
-                _context.Ticket.Remove(ticket);
+                _ticketService.DeleteTicketAsync(ticket);
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
         private bool TicketExists(int id)
         {
-            return _context.Ticket.Any(e => e.Id == id);
+            var ticket =  _ticketService.GetTicketByIdAsync(id).Result;
+            return ticket != null;
         }
     }
 }

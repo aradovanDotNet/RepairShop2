@@ -1,4 +1,6 @@
-using Microsoft.EntityFrameworkCore;
+global using RepairShop2.Models;
+global using RepairShop2.Services;
+global using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -6,6 +8,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// 🎯 Registracija našeg servisa!
+builder.Services.AddScoped<ITicketService, TicketService>();
 
 var app = builder.Build();
 

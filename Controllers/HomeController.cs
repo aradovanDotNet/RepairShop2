@@ -8,18 +8,19 @@ namespace RepairShop2.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
-    private readonly AppDbContext _context;
 
-    public HomeController(ILogger<HomeController> logger, AppDbContext context)
+    private readonly ITicketService _ticketService;
+
+    public HomeController(ILogger<HomeController> logger, ITicketService ticketService)
     {
         _logger = logger;
-        _context = context;
+        _ticketService = ticketService;
     }
 
     public async Task<IActionResult> Index()
     {
-        int totalNumberOfTickets = (await _context.Ticket.ToListAsync()).Count;
-        int numberOfCompletedTickets = (await _context.Ticket.Where(t => t.Completed).ToListAsync()).Count;
+        int totalNumberOfTickets = (await _ticketService.GetAllTicketsAsync()).Count;
+        int numberOfCompletedTickets = (await _ticketService.GetCompletedTicketsAsync()).Count;
         int numberOfActiveTickets = totalNumberOfTickets - numberOfCompletedTickets;
 
         TicketStatisticsViewModel stats = new TicketStatisticsViewModel
